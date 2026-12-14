@@ -252,9 +252,11 @@ function earthHeadline(f) {
     if (f.lowestSpaceBurn == null) text = `${under}; ${f.space.length ? "no space test of it burned" : "no space tests of it yet"}.`;
     else {
       const dS = your - f.lowestSpaceBurn;
-      if (dS > 0) { text = `${under}, but ${pts(dS)} above the lowest space burn.`; warn = true; }
-      else if (dS === 0) { text = `${under}, but at the lowest space burn.`; warn = true; }
-      else text = `${under} and ${pts(dS)} under the lowest space burn so far.`;
+      // When the lowest space value is a reported limit (it can be the oxygen at which the flame went out), it is called a limit, never a burn.
+      const S = f.lowestFromLimit ? "lowest space limit" : "lowest space burn";
+      if (dS > 0) { text = `${under}, but ${pts(dS)} above the ${S}.`; warn = true; }
+      else if (dS === 0) { text = `${under}, but at the ${S}.`; warn = true; }
+      else text = `${under} and ${pts(dS)} under the ${S} so far.`;
     }
   }
   return h("p", { class: "headline" + (over ? " over" : warn ? " warn" : "") }, h("strong", null, `Your ${pct(your)} O2: `), text);
@@ -306,8 +308,9 @@ function earthCard(matId) {
       limitsButton(f.earthLimits, "card-earth-limits")));
   }
   let space = `Space tests: ${f.space.length}` + (!f.space.length ? "" : f.spaceGravities.length === 1 ? `, ${gSplit(f.space)}` : ` (${gSplit(f.space)})`);
-  if (f.space.length && m.earth) space += ` · ${f.spaceBurnedBelow.length} burned ${ratingWords}` + (f.lowestSpaceBurn != null ? (f.lead ? ` (a flame lasted down to ${pct(f.lowestSpaceBurn)})` : ` (lowest ${pct(f.lowestSpaceBurn)})`) : "");
-  else if (f.space.length && f.lowestSpaceBurn != null) space += ` · lowest burn ${pct(f.lowestSpaceBurn)}`;
+  // "lowest" on this line is the lowest single test that burned; the lowest reported limit is on the limits line below.
+  if (f.space.length && m.earth) space += ` · ${f.spaceBurnedBelow.length} burned ${ratingWords}` + (f.lead ? ` (a flame lasted down to ${pct(f.lowestSpaceBurn)})` : f.lowestBurn != null ? ` (lowest ${pct(f.lowestBurn)})` : "");
+  else if (f.space.length && f.lowestBurn != null) space += ` · lowest burn ${pct(f.lowestBurn)}`;
   if (f.space.length || !f.spaceLimits.length) lines.push(h("p", null, space + " ", highlightButton((m.earth ? f.spaceBurnedBelow : []).map((t) => t.id), "card-space")));
   if (f.spaceLimits.length) {
     lines.push(h("p", null, f.space.length ? ["Space burn limits ", diamond(), `: ${f.spaceLimits.length} (${gSplit(f.spaceLimits)}; lowest ${pct(f.lowestLimit)}) `]
@@ -346,7 +349,7 @@ function hintCard() {
       if (!worst || gap > worst.gap) worst = { gap, f };
     }
     if (worst && worst.gap > 0) {
-      out.push(h("p", null, `Largest gap in ${state.cls}: ${worst.f.m.name}, ${worst.f.m.earth.label.toLowerCase()} ${pct(worst.f.rating)}, burned in space from ${pct(worst.f.lowestSpaceBurn)}.`));
+      out.push(h("p", null, `Largest gap in ${state.cls}: ${worst.f.m.name}, ${worst.f.m.earth.label.toLowerCase()} ${pct(worst.f.rating)}, ${worst.f.lead ? "a flame lasted in space down to" : worst.f.lowestFromLimit ? "lowest space limit" : "burned in space from"} ${pct(worst.f.lowestSpaceBurn)}.`));
     }
   }
   return out;

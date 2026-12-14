@@ -336,7 +336,7 @@ export function materialFacts(matId) {
     unsized: sizes.length ? rows.filter((t) => t.shape === "rod" && t.dia_mm == null).length : 0,
     earthBurnedBelow: atOrBelow(earth),
     spaceBurnedBelow: atOrBelow(space),
-    lowestSpaceBurn, lowestLimit,
+    lowestSpaceBurn, lowestLimit, lowestBurn,
     lowestFromLimit: !lead && lowestSpaceBurn != null && lowestSpaceBurn === lowestLimit && lowestLimit !== lowestBurn,
     spaceGravities: [...new Set(space.map((t) => t.g))],
   };

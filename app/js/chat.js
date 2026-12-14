@@ -79,7 +79,7 @@ export function screenText() {
     const card = [];
     if (f.rating != null) card.push(`${f.m.earth.label} ${pct(f.rating)} O2`);
     card.push(`Earth single tests ${f.earth.length}`, `Earth limits reported ${f.earthLimits.length}`, `space single tests ${f.space.length}`, `space limits reported ${f.spaceLimits.length}`);
-    if (f.lowestSpaceBurn != null) card.push(`lowest space burn ${pct(f.lowestSpaceBurn)} O2`);
+    if (f.lowestSpaceBurn != null) card.push(`${f.lowestFromLimit ? "lowest space limit" : "lowest space burn"} ${pct(f.lowestSpaceBurn)} O2`);
     lines.push("Card on screen (the user already sees these numbers): " + card.join(", "));
   }
   return lines.join("\n").slice(0, 4000);
